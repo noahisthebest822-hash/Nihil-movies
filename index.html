@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Media Launcher</title>
+    <style>
+        :root {
+            --bg-color: #0d1117;
+            --card-bg: #161b22;
+            --text-color: #c9d1d9;
+            --accent: #58a6ff;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Search Bar Area */
+        .search-container {
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        #searchBar {
+            width: 100%;
+            padding: 12px 20px;
+            border-radius: 25px;
+            border: 1px solid #30363d;
+            background: var(--card-bg);
+            color: white;
+            font-size: 16px;
+            outline: none;
+        }
+
+        #searchBar:focus {
+            border-color: var(--accent);
+        }
+
+        /* Video Player (Hidden until a video is selected) */
+        #videoContainer {
+            display: none;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        video {
+            width: 100%;
+            border-radius: 12px;
+            border: 2px solid #30363d;
+        }
+
+        /* The Grid of Squares */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, border-color 0.2s;
+            border: 2px solid transparent;
+            aspect-ratio: 1 / 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card:hover {
+            transform: scale(1.05);
+            border-color: var(--accent);
+        }
+
+        .card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-title {
+            padding: 8px;
+            font-size: 14px;
+            text-align: center;
+            background: rgba(0,0,0,0.6);
+            margin-top: -35px; /* Overlay title on image bottom */
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="search-container">
+        <input type="text" id="searchBar" placeholder="Search your clips...">
+    </div>
+
+    <div id="videoContainer">
+        <video id="mainPlayer" controls></video>
+        <button onclick="closePlayer()" style="margin-top: 10px; cursor: pointer;">Close Player</button>
+    </div>
+
+    <div class="grid" id="mediaGrid">
+        </div>
+
+    <script>
+        // Example Data - Add your own titles, image paths, and video paths here
+        const mediaItems = [
+            { title: "Epic Win", thumb: "thumb1.jpg", video: "clip1.mp4" },
+            { title: "Fails Compilation", thumb: "thumb2.jpg", video: "clip2.mp4" },
+            { title: "Roblox Studio Test", thumb: "thumb3.jpg", video: "clip3.mp4" },
+            { title: "Minecraft Anarchy", thumb: "thumb4.jpg", video: "clip4.mp4" },
+            { title: "Bomber Royale", thumb: "thumb5.jpg", video: "clip5.mp4" },
+            { title: "Physics Glitch", thumb: "thumb6.jpg", video: "clip6.mp4" },
+        ];
+
+        const grid = document.getElementById('mediaGrid');
+        const searchBar = document.getElementById('searchBar');
+        const videoContainer = document.getElementById('videoContainer');
+        const mainPlayer = document.getElementById('mainPlayer');
+
+        // Function to display the grid
+        function displayCards(items) {
+            grid.innerHTML = "";
+            items.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <img src="${item.thumb}" alt="${item.title}">
+                    <div class="card-title">${item.title}</div>
+                `;
+                card.onclick = () => playVideo(item.video);
+                grid.appendChild(card);
+            });
+        }
+
+        function playVideo(src) {
+            mainPlayer.src = src;
+            videoContainer.style.display = 'block';
+            window.scrollTo({top: 0, behavior: 'smooth'});
+            mainPlayer.play();
+        }
+
+        function closePlayer() {
+            videoContainer.style.display = 'none';
+            mainPlayer.pause();
+        }
+
+        // Search Logic
+        searchBar.addEventListener('input', (e) => {
+            const term = e.target.value.toLowerCase();
+            const filtered = mediaItems.filter(item => 
+                item.title.toLowerCase().includes(term)
+            );
+            displayCards(filtered);
+        });
+
+        // Initial Load
+        displayCards(mediaItems);
+    </script>
+</body>
+</html>
